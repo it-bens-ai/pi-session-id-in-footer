@@ -22,7 +22,7 @@
   "publishConfig": { "access": "public" },
   "peerDependencies": { "@earendil-works/pi-coding-agent": ">=1.0.0" },
   "devDependencies": {
-    "@earendil-works/pi-coding-agent": "1.10.0",
+    "@earendil-works/pi-coding-agent": "1.11.0",
     "@eslint/js": "10.0.1",
     "@types/node": "26.6.12",
     "eslint": "10.17.0",
