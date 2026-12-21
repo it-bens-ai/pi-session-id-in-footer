@@ -50,11 +50,11 @@ jobs:
           VERSION=$(node -p 'require("./package.json").version')
           if npm view "${NAME}@${VERSION}" version >/dev/null 2>&1; then
             echo "published=true" >> "$GITHUB_OUTPUT"
-            echo "${NAME}@${VERSION} is already published; skipping npm publish"
+            echo "${NAME}@${VERSION} is already published; skipping npm stage publish"
           else
             echo "published=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Publish to npm
+      - name: Stage the package on npm
         if: steps.published.outputs.published == 'false'
-        run: npm publish
+        run: npm stage publish
