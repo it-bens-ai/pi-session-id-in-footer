@@ -99,6 +99,7 @@ async function runRpcSession(root: string, modelBaseUrl: string): Promise<RpcRun
   );
   const env = { ...process.env };
   delete env.PI_SESSION_ID_FOOTER_FORMAT;
+  env.PI_CODING_AGENT_DIR = agentDirectory;
   const child = spawn(
     process.execPath,
     [
@@ -106,8 +107,6 @@ async function runRpcSession(root: string, modelBaseUrl: string): Promise<RpcRun
       "--mode",
       "rpc",
       "--offline",
-      "--agent-dir",
-      agentDirectory,
       "--session-dir",
       join(root, "sessions"),
       "-e",
