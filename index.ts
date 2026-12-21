@@ -2,13 +2,19 @@ import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-a
 
 const STATUS_KEY = "sid";
 const SHORT_ID_LENGTH = 18;
+const FORMAT_ENV = "PI_SESSION_ID_FOOTER_FORMAT";
+const FULL_FORMAT = "full";
 
 function statusText(ctx: ExtensionContext): string {
+  const format = process.env[FORMAT_ENV];
+  if (format !== undefined && format !== FULL_FORMAT) {
+    throw new Error(`unsupported ${FORMAT_ENV} value "${format}"; expected "${FULL_FORMAT}" or unset`);
+  }
   if (!ctx.sessionManager.getSessionFile()) {
     return "sid unsaved";
   }
   const id = ctx.sessionManager.getSessionId();
-  const shown = process.env.PI_SESSION_ID_FOOTER_FORMAT === "full" ? id : id.slice(0, SHORT_ID_LENGTH);
+  const shown = format === FULL_FORMAT ? id : id.slice(0, SHORT_ID_LENGTH);
   return `sid ${shown}`;
 }
 

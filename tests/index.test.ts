@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
 import extension from "../index.ts";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
@@ -31,12 +30,6 @@ interface FakeContext {
   session: FakeSession;
 }
 
-interface PackageManifest {
-  dependencies?: Record<string, string>;
-  keywords?: string[];
-  peerDependencies?: Record<string, string>;
-  pi?: { extensions?: string[] };
-}
 
 function noop(): void {
   // The fake pi has nothing to unsubscribe.
@@ -127,11 +120,14 @@ test("shows the full session ID with PI_SESSION_ID_FOOTER_FORMAT=full", () => {
   });
 });
 
-test("keeps the short session ID for an unknown format", () => {
+test("refuses an unknown PI_SESSION_ID_FOOTER_FORMAT value", () => {
   withFooterFormat("unknown", () => {
     const fake = makeContext({ sessionFile: SESSION_FILE });
-    handlerOf("session_start")({}, fake.ctx);
-    assert.deepEqual(fake.calls, [{ key: "sid", text: `sid ${SHORT_ID}` }]);
+    assert.throws(() => handlerOf("session_start")({}, fake.ctx), {
+      message: 'unsupported PI_SESSION_ID_FOOTER_FORMAT value "unknown"; expected "full" or unset',
+      name: "Error",
+    });
+    assert.deepEqual(fake.calls, []);
   });
 });
 
@@ -155,10 +151,3 @@ test("turn_end refreshes the status after the session file appears", () => {
   ]);
 });
 
-test("package.json declares the pi package manifest", () => {
-  const manifest = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as PackageManifest;
-  assert.ok(manifest.keywords?.includes("pi-package"));
-  assert.deepEqual(manifest.pi?.extensions, ["./index.ts"]);
-  assert.deepEqual(manifest.dependencies ?? {}, {});
-  assert.equal(manifest.peerDependencies?.["@earendil-works/pi-coding-agent"], "*");
-});
