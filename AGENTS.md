@@ -11,6 +11,7 @@
 
 - `index.ts`: extension entry registering `session_start` and `turn_end` and writing the `sid` status
 - `tests/index.test.ts`: node:test suite driving the extension with fake pi and context objects
+- `tests/e2e.test.ts`: node:test suite running the extension in a real `pi --mode rpc` session against a local stub model
 - `eslint.config.mjs`: lint config, including the type-only import rule for `index.ts`
 - `.agents/extensions/software-writer/`: project extension files for the software-writer skills
 - `.github/workflows/ci.yml`: CI running typecheck, lint, tests, and the tarball check
