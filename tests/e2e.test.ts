@@ -25,7 +25,7 @@ interface StubModelServer {
 }
 
 interface RpcRun {
-  exitCode: number | null;
+  exitCode: number | undefined;
   records: RpcRecord[];
   stderr: string;
 }
@@ -121,7 +121,7 @@ async function runRpcSession(root: string, modelBaseUrl: string): Promise<RpcRun
   const records: RpcRecord[] = [];
   let pending = "";
   let stderr = "";
-  const exited = new Promise<number | null>((resolve, reject) => {
+  const exited = new Promise<number | undefined>((resolve, reject) => {
     const timer = setTimeout(() => {
       child.kill();
       reject(new Error(`pi did not settle within 30 seconds\n${stderr}`));
@@ -148,7 +148,7 @@ async function runRpcSession(root: string, modelBaseUrl: string): Promise<RpcRun
     });
     child.on("close", (code) => {
       clearTimeout(timer);
-      resolve(code);
+      resolve(code ?? undefined);
     });
     child.on("error", (error) => {
       clearTimeout(timer);
