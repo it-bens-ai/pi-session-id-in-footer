@@ -17,8 +17,6 @@ When `ctx.hasUI` is false, for example in print or JSON mode, the extension sets
 
 - Node.js >=22.19.0
 - Tested with Pi 1.10.0
-- No runtime dependencies; `index.ts` imports pi packages only as types
-- Node runs `index.ts` and the tests by type stripping: relative imports keep the `.ts` extension and non-erasable TypeScript syntax (`enum`, parameter properties, `namespace`) is unavailable
 
 ## Install
 
@@ -41,7 +39,7 @@ npm run lint
 npm test
 ```
 
-Run `npm run typecheck`, `npm run lint`, and `npm test` before asking for review. Do not commit until asked; commit messages use Conventional Commits. Stage explicit paths only and never stage `.pi/npm/`, `node_modules/`, `.bats/`, or other ignored files. Keep the packages in `.pi/settings.json` unfiltered.
+Do not commit until asked. Commit messages use Conventional Commits. Stage explicit paths only. Keep the packages in `.pi/settings.json` unfiltered.
 
 ## License
 

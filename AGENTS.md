@@ -2,11 +2,8 @@
 
 ## Before editing
 
-- Run `npm run typecheck`, `npm run lint`, and `npm test` before asking for review (README.md §Development)
-- Do not commit until asked; commit messages use Conventional Commits (README.md §Development)
+- Do not commit until asked. Commit messages use Conventional Commits (README.md §Development)
 - Stage explicit paths only and keep `.pi/settings.json` packages unfiltered (README.md §Development)
-- Import pi packages as types only; the package has no runtime dependencies (README.md §Requirements)
-- Keep `.ts` import extensions and erasable TypeScript syntax only (README.md §Requirements)
 - Refuse unrecognized `PI_SESSION_ID_FOOTER_FORMAT` values instead of falling back (README.md §Behavior)
 - Keep the `sid` status key and the `sid unsaved` text stable (README.md §Behavior)
 
