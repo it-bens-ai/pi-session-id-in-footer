@@ -22,11 +22,6 @@ PI_SESSION_ID_FOOTER_FORMAT=full pi
 
 Any other value of `PI_SESSION_ID_FOOTER_FORMAT` throws `unsupported PI_SESSION_ID_FOOTER_FORMAT value "<value>"; expected "full" or unset` in every mode. Print and JSON mode have no UI, so the extension sets no status there.
 
-## Requirements
-
-- Node.js >=22.19.0
-- Tested with Pi 1.10.0
-
 ## Install
 
 ```bash
