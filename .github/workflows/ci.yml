@@ -16,13 +16,18 @@ concurrency:
 
 jobs:
   verify:
-    name: Verify (Node ${{ matrix.node }})
+    name: Verify (Pi ${{ matrix.pi }})
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        node: ['22.x', '26.x']
+        include:
+          # Oldest supported Pi release. Raise it by hand when support for older releases ends.
+          - pi: oldest
+            pi-version: 1.0.0
+          # The release pinned in package.json devDependencies. Renovate bumps it.
+          - pi: latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -32,11 +37,34 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: ${{ matrix.node }}
+          node-version: 26
           cache: npm
+
+      - name: Check the Pi floor matches peerDependencies
+        if: matrix.pi-version
+        env:
+          PI_FLOOR: ${{ matrix.pi-version }}
+        run: |
+          RANGE=$(node -p 'require("./package.json").peerDependencies["@earendil-works/pi-coding-agent"]')
+          if [[ "${RANGE}" != ">=${PI_FLOOR}" ]]; then
+            echo "::error::package.json peerDependencies floor is ${RANGE}, expected >=${PI_FLOOR}"
+            exit 1
+          fi
 
       - name: Install npm dependencies
         run: npm ci
+
+      - name: Install the oldest supported Pi
+        if: matrix.pi-version
+        env:
+          PI_VERSION: ${{ matrix.pi-version }}
+        run: |
+          npm install --no-save "@earendil-works/pi-coding-agent@${PI_VERSION}"
+          INSTALLED=$(node -p 'require("./node_modules/@earendil-works/pi-coding-agent/package.json").version')
+          if [[ "${INSTALLED}" != "${PI_VERSION}" ]]; then
+            echo "::error::@earendil-works/pi-coding-agent installed at ${INSTALLED}, expected ${PI_VERSION}"
+            exit 1
+          fi
 
       - name: Type-check
         run: npm run typecheck
@@ -44,7 +72,7 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      - name: Node unit tests
+      - name: Tests
         run: npm test
 
       - name: Check the npm tarball contents

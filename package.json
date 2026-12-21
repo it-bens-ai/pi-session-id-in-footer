@@ -20,7 +20,7 @@
   },
   "engines": { "node": ">=22.19.0" },
   "publishConfig": { "access": "public" },
-  "peerDependencies": { "@earendil-works/pi-coding-agent": "*" },
+  "peerDependencies": { "@earendil-works/pi-coding-agent": ">=1.0.0" },
   "devDependencies": {
     "@earendil-works/pi-coding-agent": "1.10.0",
     "@eslint/js": "10.0.1",
