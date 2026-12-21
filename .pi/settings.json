@@ -1,7 +1,17 @@
 {
   "$schema": "https://pi.dev/schemas/settings.schema.json",
   "packages": [
-    "npm:@it-bens-ai/commit-message-agent-tools",
-    "npm:@it-bens-ai/software-writing-agent-tools"
+    {
+      "source": "npm:@it-bens-ai/commit-message-agent-tools",
+      "skills": [
+        "-plugins/commit-message-writer-extension-setup/skills/setting-up-commit-message-writer-extension/SKILL.md"
+      ]
+    },
+    {
+      "source": "npm:@it-bens-ai/software-writing-agent-tools",
+      "skills": [
+        "-plugins/software-writer-extension-setup/skills/setting-up-software-writer-extension/SKILL.md"
+      ]
+    }
   ]
 }

@@ -39,7 +39,7 @@ npm run lint
 npm test
 ```
 
-Do not commit until asked. Commit messages use Conventional Commits. Stage explicit paths only. Keep the packages in `.pi/settings.json` unfiltered.
+Do not commit until asked. Commit messages use Conventional Commits. Stage explicit paths only.
 
 ## License
 

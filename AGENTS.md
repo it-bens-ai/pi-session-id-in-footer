@@ -3,7 +3,7 @@
 ## Before editing
 
 - Do not commit until asked. Commit messages use Conventional Commits (README.md §Development)
-- Stage explicit paths only and keep `.pi/settings.json` packages unfiltered (README.md §Development)
+- Stage explicit paths only (README.md §Development)
 - Refuse unrecognized `PI_SESSION_ID_FOOTER_FORMAT` values instead of falling back (README.md §Behavior)
 - Keep the `sid` status key and the `sid unsaved` text stable (README.md §Behavior)
 
