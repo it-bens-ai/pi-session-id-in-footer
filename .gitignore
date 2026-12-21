@@ -60,3 +60,6 @@ node_modules/
 
 # Pi project package installs (created by .pi/settings.json)
 .pi/npm/
+
+# Local MCP tooling config
+.mcp-gh-tooling.json
