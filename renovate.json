@@ -1,0 +1,40 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "enabledManagers": ["npm", "github-actions"],
+  "timezone": "Europe/Berlin",
+  "schedule": ["every weekend"],
+  "minimumReleaseAge": "7 days",
+  "internalChecksFilter": "strict",
+  "vulnerabilityAlerts": {
+    "labels": ["security"]
+  },
+  "packageRules": [
+    {
+      "description": "Bundle every non-major update into one weekend PR",
+      "matchUpdateTypes": ["minor", "patch", "digest", "pin", "pinDigest"],
+      "groupName": "all non-major"
+    },
+    {
+      "description": "Major updates get one PR per dependency",
+      "matchUpdateTypes": ["major"],
+      "addLabels": ["major-update"]
+    },
+    {
+      "description": "Pi has shipped breaking changes in 1.x minor and patch releases, so Pi updates stay out of the non-major bundle, with minors and patches in separate PRs",
+      "matchManagers": ["npm"],
+      "matchDepTypes": ["devDependencies"],
+      "matchPackageNames": ["@earendil-works/pi-coding-agent"],
+      "groupName": "pi packages",
+      "rangeStrategy": "pin",
+      "separateMinorPatch": true
+    },
+    {
+      "matchManagers": ["npm"],
+      "matchDepTypes": ["devDependencies"],
+      "matchPackageNames": ["@earendil-works/pi-coding-agent"],
+      "matchUpdateTypes": ["minor"],
+      "addLabels": ["breaking"]
+    }
+  ]
+}
