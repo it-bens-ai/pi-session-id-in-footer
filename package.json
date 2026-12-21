@@ -1,6 +1,6 @@
 {
   "name": "@it-bens-ai/pi-session-id-in-footer",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Pi extension that shows the session ID in the footer",
   "type": "module",
   "license": "MIT",
