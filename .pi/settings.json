@@ -1,0 +1,7 @@
+{
+  "$schema": "https://pi.dev/schemas/settings.schema.json",
+  "packages": [
+    "npm:@it-bens-ai/commit-message-agent-tools",
+    "npm:@it-bens-ai/software-writing-agent-tools"
+  ]
+}
