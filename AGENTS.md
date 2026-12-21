@@ -2,8 +2,8 @@
 
 ## Before editing
 
-- Do not commit until asked. Commit messages use Conventional Commits (README.md §Development)
-- Stage explicit paths only (README.md §Development)
+- Do not commit until asked. Commit messages use Conventional Commits (CONTRIBUTING.md §Development)
+- Stage explicit paths only (CONTRIBUTING.md §Development)
 - Refuse unrecognized `PI_SESSION_ID_FOOTER_FORMAT` values instead of falling back (README.md §Behavior)
 - Keep the `sid` status key and the `sid unsaved` text stable (README.md §Behavior)
 
