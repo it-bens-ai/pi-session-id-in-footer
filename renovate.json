@@ -35,6 +35,11 @@
       "matchPackageNames": ["@earendil-works/pi-coding-agent"],
       "matchUpdateTypes": ["minor"],
       "addLabels": ["breaking"]
+    },
+    {
+      "description": "typescript-eslint requires typescript >=4.8.4 <6.1.0, and TypeScript 7 crashes the lint stack, so TypeScript stays below 6.1.0 until typescript-eslint widens its peer range",
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": "<6.1.0"
     }
   ]
 }
