@@ -1,4 +1,6 @@
-# pi-session-id-in-footer
+# Session ID in Footer
+
+![Pi footer with the sid status showing the first 18 characters of the session ID](./.github/assets/footer.png)
 
 Pi extension that shows the session ID in the footer.
 
