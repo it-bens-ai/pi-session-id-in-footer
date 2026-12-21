@@ -6,8 +6,8 @@ Pi extension that shows the session ID in the footer.
 
 The extension writes the status key `sid` on `session_start` and on `turn_end`.
 
-- While the session has no file, the footer shows `sid unsaved`.
-- Once the session has a file, the footer shows `sid` followed by the first 18 characters of the session ID, for example `sid 0192a8c4-7e3b-7d21`.
+- While the session file does not exist yet, the footer shows `sid unsaved`.
+- Once the session file exists, the footer shows `sid` followed by the first 18 characters of the session ID, for example `sid 0192a8c4-7e3b-7d21`.
 - With `PI_SESSION_ID_FOOTER_FORMAT=full`, the footer shows the full session ID instead.
 - With any other value of `PI_SESSION_ID_FOOTER_FORMAT`, the extension throws `unsupported PI_SESSION_ID_FOOTER_FORMAT value "<value>"; expected "full" or unset` and sets no status.
 

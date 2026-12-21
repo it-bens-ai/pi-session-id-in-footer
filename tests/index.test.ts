@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import test, { type TestContext } from "node:test";
 import extension from "../index.ts";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 
 const SESSION_ID = "0192a8c4-7e3b-7d21-9c4f-2b6e8a1d5c30";
 const SHORT_ID = SESSION_ID.slice(0, 18);
-const SESSION_FILE = `/tmp/${SESSION_ID}.jsonl`;
 
 type Handler = (event: unknown, ctx: ExtensionContext) => unknown;
 type HandlerName = "session_start" | "turn_end";
@@ -19,17 +21,10 @@ interface StatusCall {
   text: string | undefined;
 }
 
-interface FakeSession {
-  file: string | undefined;
-  id: string;
-}
-
 interface FakeContext {
   calls: StatusCall[];
   ctx: ExtensionContext;
-  session: FakeSession;
 }
-
 
 function noop(): void {
   // The fake pi has nothing to unsubscribe.
@@ -55,17 +50,25 @@ function handlerOf(name: HandlerName): Handler {
   return found;
 }
 
+function makeSessionFile(t: TestContext, options: { exists?: boolean } = {}): string {
+  const directory = mkdtempSync(join(tmpdir(), "pi-session-id-footer-"));
+  t.after(() => {
+    rmSync(directory, { force: true, recursive: true });
+  });
+  const file = join(directory, `${SESSION_ID}.jsonl`);
+  if (options.exists !== false) {
+    writeFileSync(file, "");
+  }
+  return file;
+}
+
 function makeContext(options: { hasUI?: boolean; sessionFile?: string; sessionId?: string } = {}): FakeContext {
   const calls: StatusCall[] = [];
-  const session: FakeSession = {
-    file: options.sessionFile,
-    id: options.sessionId ?? SESSION_ID,
-  };
   const ctx = {
     hasUI: options.hasUI ?? true,
     sessionManager: {
-      getSessionFile: () => session.file,
-      getSessionId: () => session.id,
+      getSessionFile: () => options.sessionFile,
+      getSessionId: () => options.sessionId ?? SESSION_ID,
     },
     ui: {
       setStatus: (key: string, text: string | undefined) => {
@@ -73,7 +76,7 @@ function makeContext(options: { hasUI?: boolean; sessionFile?: string; sessionId
       },
     },
   };
-  return { calls, ctx: ctx as unknown as ExtensionContext, session };
+  return { calls, ctx: ctx as unknown as ExtensionContext };
 }
 
 function withFooterFormat(value: string | undefined, run: () => void): void {
@@ -100,8 +103,8 @@ test("registers session_start and turn_end handlers", () => {
   assert.ok(handlers.has("turn_end"));
 });
 
-test("shows the first 18 characters of the session ID under the sid key", () => {
-  const fake = makeContext({ sessionFile: SESSION_FILE });
+test("shows the first 18 characters of the session ID under the sid key", (t) => {
+  const fake = makeContext({ sessionFile: makeSessionFile(t) });
   handlerOf("session_start")({}, fake.ctx);
   assert.deepEqual(fake.calls, [{ key: "sid", text: `sid ${SHORT_ID}` }]);
 });
@@ -112,9 +115,15 @@ test("shows sid unsaved without a session file", () => {
   assert.deepEqual(fake.calls, [{ key: "sid", text: "sid unsaved" }]);
 });
 
-test("shows the full session ID with PI_SESSION_ID_FOOTER_FORMAT=full", () => {
+test("shows sid unsaved while the session file does not exist yet", (t) => {
+  const fake = makeContext({ sessionFile: makeSessionFile(t, { exists: false }) });
+  handlerOf("session_start")({}, fake.ctx);
+  assert.deepEqual(fake.calls, [{ key: "sid", text: "sid unsaved" }]);
+});
+
+test("shows the full session ID with PI_SESSION_ID_FOOTER_FORMAT=full", (t) => {
   withFooterFormat("full", () => {
-    const fake = makeContext({ sessionFile: SESSION_FILE });
+    const fake = makeContext({ sessionFile: makeSessionFile(t) });
     handlerOf("session_start")({}, fake.ctx);
     assert.deepEqual(fake.calls, [{ key: "sid", text: `sid ${SESSION_ID}` }]);
   });
@@ -122,7 +131,7 @@ test("shows the full session ID with PI_SESSION_ID_FOOTER_FORMAT=full", () => {
 
 test("refuses an unknown PI_SESSION_ID_FOOTER_FORMAT value", () => {
   withFooterFormat("unknown", () => {
-    const fake = makeContext({ sessionFile: SESSION_FILE });
+    const fake = makeContext();
     assert.throws(() => handlerOf("session_start")({}, fake.ctx), {
       message: 'unsupported PI_SESSION_ID_FOOTER_FORMAT value "unknown"; expected "full" or unset',
       name: "Error",
@@ -131,23 +140,34 @@ test("refuses an unknown PI_SESSION_ID_FOOTER_FORMAT value", () => {
   });
 });
 
-test("sets no status when hasUI is false", () => {
-  const fake = makeContext({ hasUI: false, sessionFile: SESSION_FILE });
+test("refuses an unknown PI_SESSION_ID_FOOTER_FORMAT value when hasUI is false", () => {
+  withFooterFormat("unknown", () => {
+    const fake = makeContext({ hasUI: false });
+    assert.throws(() => handlerOf("session_start")({}, fake.ctx), {
+      message: 'unsupported PI_SESSION_ID_FOOTER_FORMAT value "unknown"; expected "full" or unset',
+      name: "Error",
+    });
+    assert.deepEqual(fake.calls, []);
+  });
+});
+
+test("sets no status when hasUI is false", (t) => {
+  const fake = makeContext({ hasUI: false, sessionFile: makeSessionFile(t) });
   handlerOf("session_start")({}, fake.ctx);
   assert.deepEqual(fake.calls, []);
 });
 
-test("turn_end refreshes the status after the session file appears", () => {
-  const fake = makeContext({ sessionFile: undefined });
+test("turn_end refreshes the status after the session file appears", (t) => {
+  const sessionFile = makeSessionFile(t, { exists: false });
+  const fake = makeContext({ sessionFile });
   const sessionStart = handlerOf("session_start");
   const turnEnd = handlerOf("turn_end");
   sessionStart({}, fake.ctx);
   assert.deepEqual(fake.calls, [{ key: "sid", text: "sid unsaved" }]);
-  fake.session.file = SESSION_FILE;
+  writeFileSync(sessionFile, "");
   turnEnd({}, fake.ctx);
   assert.deepEqual(fake.calls, [
     { key: "sid", text: "sid unsaved" },
     { key: "sid", text: `sid ${SHORT_ID}` },
   ]);
 });
-

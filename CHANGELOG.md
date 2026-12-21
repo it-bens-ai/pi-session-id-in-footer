@@ -9,7 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- An unrecognized `PI_SESSION_ID_FOOTER_FORMAT` value now throws an error naming the value instead of silently showing the short session ID.
+- An unrecognized `PI_SESSION_ID_FOOTER_FORMAT` value now throws an error naming the value instead of silently showing the short session ID, also when `ctx.hasUI` is false.
+- A new session shows `sid unsaved` until its session file is written on the first message.
 
 ## [0.1.0] - 2026-12-21
 

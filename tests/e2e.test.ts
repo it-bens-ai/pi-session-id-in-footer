@@ -183,7 +183,10 @@ test("writes the sid status with the session ID in a real Pi session", { timeout
     const statuses = records.filter(
       (record) => record.type === "extension_ui_request" && record.method === "setStatus" && record.statusKey === "sid",
     );
-    assert.equal(statuses.at(-1)?.statusText, `sid ${sessionId.slice(0, 18)}`);
+    assert.deepEqual(
+      statuses.map((record) => record.statusText),
+      ["sid unsaved", `sid ${sessionId.slice(0, 18)}`],
+    );
   } finally {
     await modelServer.close();
     rmSync(root, { force: true, recursive: true });
